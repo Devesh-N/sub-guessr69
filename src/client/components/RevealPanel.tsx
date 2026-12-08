@@ -41,12 +41,13 @@ const Truth = ({ question, result }: Pick<Props, 'question' | 'result'>) => {
   );
 };
 
-export const RevealPanel = ({ question, result, onNext }: Props) => (
+export const RevealPanel = ({ question, guess, result, onNext }: Props) => (
   <section className="@container flex flex-col gap-4 rounded-3xl bg-white p-6 shadow-sm">
     <p role="status" className="text-2xl font-black">
       <span aria-hidden="true">{result.correct ? '✅ ' : '❌ '}</span>
       {result.correct ? 'Correct!' : 'Nope!'}
     </p>
+    <p className="text-sm font-bold">You said {guess ? 'Real' : 'Fake'}</p>
     <Truth question={question} result={result} />
     <button
       type="button"
