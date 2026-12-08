@@ -9,6 +9,11 @@ vi.mock('@devvit/web/server', () => ({
   redis: {},
 }));
 
+// Amended with owner approval: the menu now checks for a moderator.
+vi.mock('../core/moderator', () => ({
+  isModerator: vi.fn(async () => true),
+}));
+
 vi.mock('../core/post', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../core/post')>()),
   createPost: vi.fn(),
