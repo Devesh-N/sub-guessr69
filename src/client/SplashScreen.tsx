@@ -1,54 +1,29 @@
 import { context, requestExpandedMode } from '@devvit/web/client';
+import { QuestionMark, Sparkle, Star } from './components/Doodles';
 
 // Inline feed view: keep it light. No data fetching here (loading the game
 // state would start a game for everyone who scrolls past).
-
-const QuestionMark = ({ className }: { className: string }) => (
-  <svg
-    viewBox="0 0 24 32"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2.5"
-    strokeLinecap="round"
-    className={className}
-  >
-    <path d="M5 9a7 7 0 1 1 9.5 6.5c-1.6.7-2.5 2-2.5 3.7V21" />
-    <circle cx="12" cy="27" r="1.2" fill="currentColor" />
-  </svg>
-);
-
-const Star = ({ className }: { className: string }) => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinejoin="round"
-    className={className}
-  >
-    <path d="M12 2l2.6 6.6L21 9.5l-5 4.4 1.5 6.6L12 17l-5.5 3.5L8 13.9 3 9.5l6.4-.9z" />
-  </svg>
-);
 
 export const SplashScreen = () => {
   const username = context.username;
 
   return (
-    <main className="relative flex h-full min-h-screen flex-col items-center justify-center gap-4 overflow-hidden bg-[#C9B6F2] bg-[linear-gradient(#14121a0d_1px,transparent_1px),linear-gradient(90deg,#14121a0d_1px,transparent_1px)] bg-[size:28px_28px] px-6 text-center text-[#14121A]">
+    <main className="grid-paper relative flex h-full min-h-screen flex-col items-center justify-center gap-4 overflow-hidden bg-lavender px-6 text-center font-sans text-ink">
       <div aria-hidden="true">
-        <QuestionMark className="absolute left-[8%] top-[12%] h-12 w-9 -rotate-12 opacity-70" />
-        <QuestionMark className="absolute bottom-[4%] right-[7%] h-14 w-10 rotate-12 opacity-70" />
-        <Star className="absolute right-[14%] top-[16%] h-7 w-7 opacity-70" />
-        <Star className="absolute bottom-[8%] left-[10%] h-5 w-5 opacity-70" />
+        <QuestionMark className="absolute top-[12%] left-[8%] h-12 w-9 -rotate-12 opacity-70 motion-safe:animate-float" />
+        <QuestionMark className="absolute right-[7%] bottom-[4%] h-14 w-10 rotate-12 opacity-70" />
+        <Star className="absolute top-[16%] right-[14%] size-7 text-magenta" />
+        <Star className="absolute bottom-[8%] left-[10%] size-5 opacity-70" />
+        <Sparkle className="absolute top-[42%] right-[6%] size-6 opacity-70" />
       </div>
 
       {username !== undefined && (
-        <p className="relative rounded-full border-2 border-[#14121A] bg-white px-3 py-1 text-sm font-bold">
+        <p className="relative rounded-full border-2 border-ink bg-white px-3 py-1 text-sm font-bold">
           Hey u/{username}
         </p>
       )}
 
-      <h1 className="relative text-[clamp(2.25rem,11vw,3.75rem)] leading-none font-black tracking-tight">
+      <h1 className="relative font-display text-[clamp(2.5rem,12vw,4rem)] leading-none font-extrabold tracking-tight">
         Real or Fake?
       </h1>
 
@@ -58,7 +33,7 @@ export const SplashScreen = () => {
 
       <button
         type="button"
-        className="relative mt-2 cursor-pointer rounded-full border-2 border-[#14121A] bg-[#E6F35A] px-10 py-3 text-lg font-black shadow-[0_4px_0_#14121A] transition-transform active:translate-y-1 active:shadow-none"
+        className="relative mt-2 cursor-pointer rounded-full border-2 border-ink bg-lime px-10 py-3 font-display text-xl font-extrabold shadow-hard transition-[transform,box-shadow] active:translate-y-1 active:shadow-none"
         onClick={(e) => requestExpandedMode(e.nativeEvent, 'game')}
       >
         Play Now
