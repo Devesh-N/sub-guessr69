@@ -1,8 +1,8 @@
 # Sub Guessr: handover
 
 First written 2026-12-08 at the end of the backend phase; **updated 2026-12-08 at
-the end of Stage 5 (frontend)**. Next up: **Task 3 (harder, bigger question
-pool, §9)**, then **Stage 6 (security audit, §10)**. Start neither until the
+the end of Stage 5 (frontend)**. Task 3 (§9) was **dropped by the owner** on
+2026-12-08. Next up: **Stage 6 (security audit, §10)**. Don't start it until the
 owner says go. **Read this, `AGENTS.md`, and `src/shared/api.ts` first.**
 
 ---
@@ -46,18 +46,18 @@ out of 10. The player never types a subreddit name.
 
 ## 3. Status
 
-| Stage  | What                                                           | State    |
-| ------ | -------------------------------------------------------------- | -------- |
-| 0      | Scaffold, Vitest + zod, `createApp()` split, demo removed      | done     |
-| 1      | Shared API types, question pool (30 entries)                   | done     |
-| 2      | Live existence check, rate limiter, game state                 | done     |
-| 3      | `/api` routes, validation, errors, post-create menu            | done     |
-| 4      | Live playtest; fixes for markdown reveals and banned subs      | done     |
-| —      | **`v0.1.0` released to `main`** (backend only, placeholder UI) | done     |
-| 5      | Frontend: game screens, splash, visual pass (see §8)           | done     |
-| **T3** | **Harder, bigger question pool (see §9)**                      | **next** |
-| 6      | Security audit (see §10)                                       | todo     |
-| 7      | Ship (`devvit upload` / `publish`), only if the owner asks     | todo     |
+| Stage | What                                                           | State    |
+| ----- | -------------------------------------------------------------- | -------- |
+| 0     | Scaffold, Vitest + zod, `createApp()` split, demo removed      | done     |
+| 1     | Shared API types, question pool (30 entries)                   | done     |
+| 2     | Live existence check, rate limiter, game state                 | done     |
+| 3     | `/api` routes, validation, errors, post-create menu            | done     |
+| 4     | Live playtest; fixes for markdown reveals and banned subs      | done     |
+| —     | **`v0.1.0` released to `main`** (backend only, placeholder UI) | done     |
+| 5     | Frontend: game screens, splash, visual pass (see §8)           | done     |
+| T3    | Harder, bigger question pool (see §9)                          | dropped  |
+| **6** | **Security audit (see §10)**                                   | **next** |
+| 7     | Ship (`devvit upload` / `publish`), only if the owner asks     | todo     |
 
 374 tests pass on `develop`. Branches: `main` (`v0.1.0`), `develop`, and
 `debug/playtest-probe` (throwaway, **never merge**, see §11). Stage 5 is not
@@ -228,7 +228,14 @@ Possible later UI ideas (not started): "Round 4/10 · Score 3" on the splash
 (needs a read-only state endpoint so the feed never starts games), sharing,
 leaderboards.
 
-## 9. Task 3 (next): harder, bigger question pool
+## 9. Task 3 (dropped): harder, bigger question pool
+
+**Dropped by the owner on 2026-12-08** (not judged in the hackathon). The
+30-entry pool stays. Kept below for reference only. What was tried: a balance
+test file (on the deleted branch `test/harder-pool`, commit `020a08a`) and a
+moderator menu item that checks candidate names live (deleted branch
+`debug/pool-verify`, `e65e437`). Reddit answers 403 to plain requests from the
+dev machine, so live checks must run inside a playtest.
 
 Owner playtest feedback: "way too easy, not enough to impress". Owner chose
 **"Hard + bigger pool"**. Only `src/server/core/questions.ts` (+ tests) changes.
@@ -291,7 +298,7 @@ Then ask the owner about releasing `v1.0.0` (`develop` → `main`, tagged).
   (`src/server/core/ratelimit.ts`).
 - Question pool: `src/server/core/questions.ts`. All 15 "real" and 15 "fake"
   entries were verified against live Reddit on 2026-12-08. Ids are random hex;
-  keep it that way (tests enforce it). Being replaced in Task 3 (§9).
+  keep it that way (tests enforce it).
 - **Seeing the UI without Reddit:** `@devvit/web/client` needs Reddit's webview,
   so a plain browser shows a blank page. For screenshots, build a throwaway Vite
   preview outside the repo that aliases `@devvit/web/client` and `./api` to stubs,
