@@ -1,6 +1,7 @@
 import type { GuessResult, QuestionView } from '../../shared/api';
 import { nameFontSize } from '../fitName';
 import { formatMembers } from '../format';
+import { useFittedFontSize } from '../useFittedFontSize';
 import { Check, Cross } from './Doodles';
 
 type Props = {
@@ -19,6 +20,19 @@ const Verdict = ({ real }: { real: boolean }) => (
     {real ? "It's real" : "It's fake"}
   </span>
 );
+
+const RevealedName = ({ name }: { name: string }) => {
+  const ref = useFittedFontSize<HTMLParagraphElement>(`r/${name}`, 1.5);
+  return (
+    <p
+      ref={ref}
+      className="font-display leading-tight font-extrabold tracking-tight whitespace-nowrap"
+      style={{ fontSize: nameFontSize(name, 1.5) }}
+    >
+      r/{name}
+    </p>
+  );
+};
 
 // Everything from Reddit is rendered as text, never as HTML.
 const Truth = ({ question, result }: Pick<Props, 'question' | 'result'>) => {
@@ -54,12 +68,7 @@ const Truth = ({ question, result }: Pick<Props, 'question' | 'result'>) => {
   return (
     <div className="flex flex-col gap-2">
       <Verdict real={true} />
-      <p
-        className="font-display leading-tight font-extrabold tracking-tight whitespace-nowrap"
-        style={{ fontSize: nameFontSize(reveal.name, 1.5) }}
-      >
-        r/{reveal.name}
-      </p>
+      <RevealedName name={reveal.name} />
       <p className="self-start rounded-full bg-ink px-3 py-0.5 text-sm font-bold text-white">
         {formatMembers(reveal.subscribers)}
       </p>
