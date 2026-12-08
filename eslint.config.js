@@ -53,6 +53,12 @@ export default defineConfig([
         'warn',
         { allowConstantExport: true },
       ],
+      // AGENTS.md: never cast types. `as const` is still allowed.
+      '@typescript-eslint/no-non-null-assertion': 'error',
+      '@typescript-eslint/consistent-type-assertions': [
+        'error',
+        { assertionStyle: 'never' },
+      ],
     },
   },
   {
