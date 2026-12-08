@@ -1,5 +1,6 @@
 import { reddit } from '@devvit/web/server';
 import type { SubredditReveal } from '../../shared/api';
+import { markdownToPlainText } from './plainText';
 
 export const MAX_DESCRIPTION_LENGTH = 300;
 
@@ -68,7 +69,9 @@ export const checkSubredditExists = async (
     return { exists: true, reveal: null };
   }
 
-  const description = (info.description?.markdown ?? info.title ?? '').trim();
+  const description =
+    markdownToPlainText(info.description?.markdown ?? '') ||
+    markdownToPlainText(info.title ?? '');
 
   return {
     exists: true,
