@@ -1,8 +1,9 @@
-# Sub Guessr: handover (frontend phase)
+# Sub Guessr: handover
 
-Written 2026-12-08 at the end of the backend phase, so a fresh session can build
-the frontend without re-reading backend history. **Read this, `AGENTS.md`, and
-`src/shared/api.ts` first.** You should not need to open backend code beyond that.
+First written 2026-12-08 at the end of the backend phase; **updated 2026-12-08 at
+the end of Stage 5 (frontend)**. Next up: **Task 3 (harder, bigger question
+pool, §9)**, then **Stage 6 (security audit, §10)**. Start neither until the
+owner says go. **Read this, `AGENTS.md`, and `src/shared/api.ts` first.**
 
 ---
 
@@ -31,31 +32,36 @@ out of 10. The player never types a subreddit name.
    `docs: ...`). End every commit message with:
    `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`
 4. **Branches.** Cut each chunk from `develop` as `feat/…`, `test/…`, `chore/…`,
-   `fix/…`. At the end of each chunk, stop, summarise (commits, test count,
+   `fix/…`, `refactor/…`, `style/…`, `docs/…`. At the end of each chunk, stop, summarise (commits, test count,
    types/lint/build status, locked tests untouched) and **ask before merging**.
    Merge with `git merge --no-ff` into `develop`, then delete the branch.
 5. **`main` is releases only.** `develop` → `main` only when the owner says so,
    tagged (`v0.1.0` exists). Never merge or push on your own. No git remote.
 6. **Quality bar:** `npm test`, `npm run test:types`, `npm run lint` all clean and
    the build passing before asking to merge. Follow `AGENTS.md`: type aliases,
-   named exports, **no type casts** (`as`), no `@devvit/public-api`.
+   named exports, **no type casts** (`as`), no `@devvit/public-api`. In
+   `src/client`, lint enforces no `as` casts (`as const` is fine) and no `!`.
+7. **Ask before installing any dependency**, and **explain in plain language**:
+   the owner is a beginner and wants decisions explained, not just listed.
 
 ## 3. Status
 
-| Stage | What                                                           | State    |
-| ----- | -------------------------------------------------------------- | -------- |
-| 0     | Scaffold, Vitest + zod, `createApp()` split, demo removed      | done     |
-| 1     | Shared API types, question pool (30 entries)                   | done     |
-| 2     | Live existence check, rate limiter, game state                 | done     |
-| 3     | `/api` routes, validation, errors, post-create menu            | done     |
-| 4     | Live playtest; fixes for markdown reveals and banned subs      | done     |
-| —     | **`v0.1.0` released to `main`** (backend only, placeholder UI) | done     |
-| **5** | **Frontend**                                                   | **next** |
-| 6     | Security audit (`/security-review` + checklist)                | todo     |
-| 7     | Ship (`devvit upload` / `publish`), only if the owner asks     | todo     |
+| Stage  | What                                                           | State    |
+| ------ | -------------------------------------------------------------- | -------- |
+| 0      | Scaffold, Vitest + zod, `createApp()` split, demo removed      | done     |
+| 1      | Shared API types, question pool (30 entries)                   | done     |
+| 2      | Live existence check, rate limiter, game state                 | done     |
+| 3      | `/api` routes, validation, errors, post-create menu            | done     |
+| 4      | Live playtest; fixes for markdown reveals and banned subs      | done     |
+| —      | **`v0.1.0` released to `main`** (backend only, placeholder UI) | done     |
+| 5      | Frontend: game screens, splash, visual pass (see §8)           | done     |
+| **T3** | **Harder, bigger question pool (see §9)**                      | **next** |
+| 6      | Security audit (see §10)                                       | todo     |
+| 7      | Ship (`devvit upload` / `publish`), only if the owner asks     | todo     |
 
-209 tests pass on `develop`. Branches: `main`, `develop`, and
-`debug/playtest-probe` (throwaway, **never merge**, see §8).
+374 tests pass on `develop`. Branches: `main` (`v0.1.0`), `develop`, and
+`debug/playtest-probe` (throwaway, **never merge**, see §11). Stage 5 is not
+released: `main` still has the placeholder UI until the owner asks for a release.
 
 ## 4. Commands and gotchas
 
@@ -202,37 +208,78 @@ Screen mapping:
 Defaults the owner was offered and didn't change: buttons labelled
 **Real / Fake**, keep Snoo as the only stock asset, no sharing/leaderboards.
 
-## 8. Stage 5 plan (frontend, tests first)
+## 8. Stage 5 (done): what was built
 
-Each line is one branch from `develop`, ending with a merge approval request.
+All merged into `develop` on 2026-12-08, each branch tests first.
 
-0. `chore/client-test-tooling`: dev deps `jsdom`, `@testing-library/react`,
-   `@testing-library/user-event`, `@testing-library/jest-dom` (confirm with the
-   owner before installing; they asked for "tests first", which needs these).
-   jsdom environment for `src/client/**`, setup file for jest-dom, one smoke test.
-1. `refactor/client-entrypoints`: move `App`/`Splash` out of the bootstrapping
-   files (test first that they render without calling `createRoot`).
-2. `feat/client-api`: typed fetch wrapper (`getState`, `submitGuess`, `newGame`)
-   returning a discriminated result `{ ok: true, data } | { ok: false, error,
-status, retryAfter? }`. Tests: success paths, every error code above, malformed
-   JSON → `internal`, network failure, `Retry-After` parsing, guess body is exactly
-   `{ questionId, exists }`.
-3. `feat/use-game`: `useGame` hook / reducer with states `loading → question →
-submitting → revealed → … → finished`, plus `error`. Tests: double-click sends
-   one request, 409 → refetch, 503 → retry same guess, 429 → message, Next
-   advances, Play again resets.
-4. `feat/game-ui`: components (`ProgressHeader`, `QuestionCard`, `GuessButtons`,
-   `RevealPanel`, `EndScreen`, `ErrorBanner`). Tests: answer never shown before
-   guessing, buttons disabled while pending, all four reveal states, member count
-   formatting, tier messages, accessible names/roles, and an XSS test (a
-   description containing `<img src=x onerror=alert(1)>` renders as literal text).
-5. `feat/splash`: feed view with Play Now → `requestExpandedMode`.
-6. `style/visual-pass`: apply the design brief (no logic changes), then playtest
-   on phone and desktop with the owner.
+| Branch                                         | Result                                                                                                                                                                                                                                 |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `chore/client-test-tooling`                    | Vitest projects: `server` (node, `src/server` + `src/shared`) and `client` (jsdom, `src/client`, setup `src/client/test/setup.ts`). Dev deps: jsdom, Testing Library (react, dom, user-event, jest-dom).                               |
+| `refactor/client-entrypoints`                  | Components in `App.tsx` and `SplashScreen.tsx` (not `Splash.tsx`: macOS is case-insensitive and it collides with `splash.tsx`).                                                                                                        |
+| `fix/client-root-guard`                        | `getRootElement()` (`root.ts`) instead of `!`; client lint bans `!` and `as`.                                                                                                                                                          |
+| `feat/client-api`                              | `src/client/api.ts`: `getState`, `submitGuess`, `newGame`, never throw, return `ApiResult<T>`. Responses validated with `zod/mini`. Network failure = `unavailable`, status 0.                                                         |
+| `feat/use-game`                                | `src/client/useGame.ts`: `screen` (`loading`/`question`/`revealed`/`finished`/`failed`) + `error` + `guess`/`next`/`playAgain`/`retry`. Double taps send one request; 409/404 refetch; `retry` repeats the last failed action.         |
+| `feat/game-ui`                                 | `src/client/components/*`, `format.ts` (member counts, tiers). XSS tests: Reddit text is always rendered as text.                                                                                                                      |
+| `fix/long-sub-names` + `fix/measured-name-fit` | Names stay on one line: a safe CSS estimate (`fitName.ts`) is refined in the browser by measuring (`useFittedFontSize.ts`, `fitText.ts`, `measureText.ts`).                                                                            |
+| `feat/splash`                                  | Lavender splash, "Real or Fake?", **Play Now**. No fetching in the feed (it would start a game for every viewer).                                                                                                                      |
+| `style/visual-pass`                            | Design tokens in `src/client/index.css` (`@theme`), font `@fontsource-variable/bricolage-grotesque` (owner-approved), line art in `components/Doodles.tsx`, "You said Real/Fake", "Checking Reddit…". Light palette forced on purpose. |
 
-Then Stage 6 (security audit), then ask the owner about release `v1.0.0`.
+Possible later UI ideas (not started): "Round 4/10 · Score 3" on the splash
+(needs a read-only state endpoint so the feed never starts games), sharing,
+leaderboards.
 
-## 9. Open items
+## 9. Task 3 (next): harder, bigger question pool
+
+Owner playtest feedback: "way too easy, not enough to impress". Owner chose
+**"Hard + bigger pool"**. Only `src/server/core/questions.ts` (+ tests) changes.
+
+Why it is easy today (all 30 entries):
+
+1. **Casing tells.** Real names keep Reddit's messy casing (`Breadstapledtotrees`,
+   `Catswithjobs`); every fake is neat PascalCase (`PigeonsWithReceipts`).
+2. **Description tells.** Real descriptions are short and blunt; fakes are longer
+   and polished ("confessions", "rated by the community").
+3. **Famous reals, whimsical fakes.** Regular redditors know the real ones.
+4. **Small pool.** 30 entries are easy to memorise.
+
+Plan (tests first, ask before starting):
+
+- Grow to roughly **80–100 entries**, about half real and half fake.
+- **Reals:** obscure but genuine, active, SFW subs that sound made up.
+  **Fakes:** plausible, ordinary-sounding niche hobby subs.
+- Mix casing styles across both kinds; write both kinds in the same terse tone
+  and similar length.
+- **New tests** (new file, existing tests stay locked; they only set minimums,
+  so a bigger pool is compatible): pool size, balance, and "no tells", e.g. the
+  share of all-lowercase or PascalCase names, and the average description length,
+  must be similar for real and fake.
+- **Verify every name against live Reddit** before committing: each real must
+  exist (and not be banned/NSFW/quarantined), each fake must not exist. First
+  find out whether that can be checked from the dev machine; otherwise use a
+  playtest probe (see `debug/playtest-probe`) and record the date verified.
+- Ids stay random hex (`q-xxxxxx`), never hinting at the answer.
+
+## 10. Stage 6: security audit
+
+Run `/security-review` on `develop`, then work through this checklist and report
+findings to the owner before fixing anything:
+
+- Devvit only lets the platform call `/internal/*` (menu and trigger endpoints
+  are not user-authenticated in our code).
+- `npm audit`: there are existing findings (present before Stage 5; the font
+  added none). Review each; don't run `npm audit fix --force` without asking.
+- `.github/workflows/ci.yaml` permissions are minimal.
+- No PII (usernames, ids) in server logs.
+- Client: no `dangerouslySetInnerHTML`, no `innerHTML`; Reddit text rendered as
+  text (XSS tests exist in `QuestionCard.test.tsx` and `RevealPanel.test.tsx`).
+- The guess body is exactly `{ questionId, exists }` (tested in `api.test.ts`);
+  the client never sends subreddit names.
+- Rate limits hold (30 guesses/min, 10 new games/min per user).
+- Fonts and assets are bundled; no external CDNs.
+
+Then ask the owner about releasing `v1.0.0` (`develop` → `main`, tagged).
+
+## 11. Open items
 
 - **Verify on the next playtest:** banned-sub detection assumes Reddit returns
   _no_ `name/type/title/description/subscribersCount` for banned subs. The probe
@@ -240,11 +287,18 @@ Then Stage 6 (security audit), then ask the owner about release `v1.0.0`.
   `debug/playtest-probe` has a probe endpoint and UI (`/api/debug-probe`); it's
   based on pre-fix code, so rebase or cherry-pick carefully if you reuse it, and
   delete the branch when done.
-- Stage 6 checklist additions: confirm Devvit only lets the platform call
-  `/internal/*` (menu/trigger endpoints aren't user-authenticated in our code);
-  `npm audit`; the `.github/workflows/ci.yaml` permissions; no PII in logs.
 - Rate limits: 30 guesses/min and 10 new games/min per user
   (`src/server/core/ratelimit.ts`).
 - Question pool: `src/server/core/questions.ts`. All 15 "real" and 15 "fake"
   entries were verified against live Reddit on 2026-12-08. Ids are random hex;
-  keep it that way (tests enforce it).
+  keep it that way (tests enforce it). Being replaced in Task 3 (§9).
+- **Seeing the UI without Reddit:** `@devvit/web/client` needs Reddit's webview,
+  so a plain browser shows a blank page. For screenshots, build a throwaway Vite
+  preview outside the repo that aliases `@devvit/web/client` and `./api` to stubs,
+  add `@source '../src'` for Tailwind, serve it and use headless Chrome. Never
+  commit it.
+- **jsdom limits:** no layout (`clientWidth` is 0) and no canvas, so measured
+  name sizing falls back to the CSS estimate in tests (by design).
+- **Lint:** `react-hooks/set-state-in-effect` flags any function called from an
+  effect that sets state; set state from a promise callback instead (see
+  `useGame.ts`).
