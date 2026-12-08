@@ -1,1 +1,63 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/bricolage-grotesque/wght.css';
+
+/* Design tokens (docs/HANDOVER.md §7). The light palette is forced on purpose:
+   the game has its own look and should not follow Reddit's dark mode. */
+@theme {
+  --color-lavender: #c9b6f2;
+  --color-ink: #14121a;
+  --color-lime: #e6f35a;
+  --color-pink: #f8c8e2;
+  --color-indigo: #2a0fa0;
+  --color-magenta: #d63aaf;
+
+  --font-display:
+    'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --shadow-hard: 0 4px 0 var(--color-ink);
+  --shadow-hard-lg: 0 6px 0 var(--color-ink);
+
+  --animate-pop: pop 280ms cubic-bezier(0.2, 0.9, 0.3, 1.25);
+  --animate-float: float 3s ease-in-out infinite;
+
+  @keyframes pop {
+    from {
+      transform: scale(0.94);
+      opacity: 0;
+    }
+    to {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0) rotate(-8deg);
+    }
+    50% {
+      transform: translateY(-8px) rotate(4deg);
+    }
+  }
+}
+
+/* Faint graph-paper background from the bold reference. */
+@utility grid-paper {
+  background-image:
+    linear-gradient(#14121a0d 1px, transparent 1px),
+    linear-gradient(90deg, #14121a0d 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+@layer base {
+  html,
+  body {
+    color-scheme: light;
+    background-color: var(--color-lavender);
+    color: var(--color-ink);
+    -webkit-tap-highlight-color: transparent;
+  }
+}

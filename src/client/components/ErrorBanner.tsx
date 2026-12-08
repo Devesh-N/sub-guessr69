@@ -22,13 +22,13 @@ const messageFor = (error: GameError): string => {
 export const ErrorBanner = ({ error, onRetry }: Props) => (
   <div
     role="alert"
-    className="flex items-center justify-between gap-3 rounded-2xl bg-gray-900 px-4 py-3 text-white"
+    className="flex items-center justify-between gap-3 rounded-2xl border-2 border-ink bg-ink px-4 py-3 font-bold text-white motion-safe:animate-pop"
   >
     <span>{messageFor(error)}</span>
     {error.code !== 'unauthorized' && (
       <button
         type="button"
-        className="shrink-0 rounded-full bg-white px-4 py-1 font-bold text-gray-900"
+        className="shrink-0 rounded-full border-2 border-ink bg-lime px-4 py-1.5 font-display font-extrabold text-ink"
         onClick={onRetry}
       >
         Try again
