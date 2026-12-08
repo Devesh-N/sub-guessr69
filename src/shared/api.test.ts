@@ -47,6 +47,8 @@ describe('shared api types', () => {
       name: string;
       description: string;
       subscribers: number;
+      /** Present only when Reddit has banned the subreddit. */
+      banned?: true;
     }>();
   });
 

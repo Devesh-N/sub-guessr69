@@ -26,6 +26,8 @@ export type SubredditReveal = {
   name: string;
   description: string;
   subscribers: number;
+  /** Present only when Reddit has banned the subreddit. */
+  banned?: true;
 };
 
 export type GuessResult = {
