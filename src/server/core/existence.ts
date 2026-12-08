@@ -1,4 +1,4 @@
-import { reddit } from '@devvit/web/server';
+import { reddit, type SubredditInfo } from '@devvit/web/server';
 import type { SubredditReveal } from '../../shared/api';
 import { markdownToPlainText } from './plainText';
 
@@ -38,6 +38,17 @@ const truncate = (text: string, max: number): string => {
   return chars.length > max ? `${chars.slice(0, max - 1).join('')}…` : text;
 };
 
+/**
+ * Banned subreddits come back as an info object with no fields at all
+ * (seen on real Reddit during the playtest).
+ */
+const isBanned = (info: SubredditInfo): boolean =>
+  info.name === undefined &&
+  info.type === undefined &&
+  info.title === undefined &&
+  info.description === undefined &&
+  info.subscribersCount === undefined;
+
 const isNotFound = (error: unknown): boolean =>
   error instanceof Error && error.message === NOT_FOUND_MESSAGE;
 
@@ -63,6 +74,13 @@ export const checkSubredditExists = async (
   const info = await fetchSubredditInfo(name);
   if (!info) {
     return { exists: false, reveal: null };
+  }
+
+  if (isBanned(info)) {
+    return {
+      exists: true,
+      reveal: { name, description: '', subscribers: 0, banned: true },
+    };
   }
 
   if (info.isNsfw || info.isQuarantined) {
