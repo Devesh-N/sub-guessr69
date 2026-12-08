@@ -1,93 +1,69 @@
 import { Hono } from 'hono';
-import { context, redis, reddit } from '@devvit/web/server';
-import type {
-  DecrementResponse,
-  IncrementResponse,
-  InitResponse,
-} from '../../shared/api';
+import { bodyLimit } from 'hono/body-limit';
+import { z } from 'zod';
+import type { GameView, GuessResult } from '../../shared/api';
+import { getGame, startGame, submitGuess } from '../core/game';
+import { RATE_LIMITS } from '../core/ratelimit';
+import { apiError, handleApiError } from '../http/errors';
+import {
+  type ApiEnv,
+  noStore,
+  rateLimit,
+  requireUser,
+} from '../http/middleware';
 
-type ErrorResponse = {
-  status: 'error';
-  message: string;
+const MAX_BODY_BYTES = 1024;
+
+const guessSchema = z
+  .object({
+    questionId: z.string().regex(/^[a-z0-9-]{1,40}$/),
+    exists: z.boolean(),
+  })
+  .strict();
+
+const readJson = async (req: Request): Promise<unknown> => {
+  try {
+    return await req.json();
+  } catch {
+    return undefined;
+  }
 };
 
-export const api = new Hono();
+export const api = new Hono<ApiEnv>();
 
-api.get('/init', async (c) => {
-  const { postId } = context;
+api.onError(handleApiError);
+api.use('*', noStore);
 
-  if (!postId) {
-    console.error('API Init Error: postId not found in devvit context');
-    return c.json<ErrorResponse>(
-      {
-        status: 'error',
-        message: 'postId is required but missing from context',
-      },
-      400
-    );
-  }
+api.get('/state', requireUser, async (c) =>
+  c.json<GameView>(await getGame(c.get('postId'), c.get('userId')))
+);
 
-  try {
-    const [count, username] = await Promise.all([
-      redis.get('count'),
-      reddit.getCurrentUsername(),
-    ]);
-
-    return c.json<InitResponse>({
-      type: 'init',
-      postId: postId,
-      count: count ? parseInt(count) : 0,
-      username: username ?? 'anonymous',
-    });
-  } catch (error) {
-    console.error(`API Init Error for post ${postId}:`, error);
-    let errorMessage = 'Unknown error during initialization';
-    if (error instanceof Error) {
-      errorMessage = `Initialization failed: ${error.message}`;
+api.post(
+  '/guess',
+  requireUser,
+  rateLimit('guess', RATE_LIMITS.guess),
+  bodyLimit({
+    maxSize: MAX_BODY_BYTES,
+    onError: (c) => apiError(c, 413, 'bad_request', 'Request too large'),
+  }),
+  async (c) => {
+    const parsed = guessSchema.safeParse(await readJson(c.req.raw));
+    if (!parsed.success) {
+      return apiError(c, 400, 'bad_request', 'Invalid guess');
     }
-    return c.json<ErrorResponse>(
-      { status: 'error', message: errorMessage },
-      400
+    const { questionId, exists } = parsed.data;
+    return c.json<GuessResult>(
+      await submitGuess(c.get('postId'), c.get('userId'), questionId, exists)
     );
   }
-});
+);
 
-api.post('/increment', async (c) => {
-  const { postId } = context;
-  if (!postId) {
-    return c.json<ErrorResponse>(
-      {
-        status: 'error',
-        message: 'postId is required',
-      },
-      400
-    );
-  }
+api.post(
+  '/new-game',
+  requireUser,
+  rateLimit('new-game', RATE_LIMITS.newGame),
+  async (c) =>
+    c.json<GameView>(await startGame(c.get('postId'), c.get('userId')))
+);
 
-  const count = await redis.incrBy('count', 1);
-  return c.json<IncrementResponse>({
-    count,
-    postId,
-    type: 'increment',
-  });
-});
-
-api.post('/decrement', async (c) => {
-  const { postId } = context;
-  if (!postId) {
-    return c.json<ErrorResponse>(
-      {
-        status: 'error',
-        message: 'postId is required',
-      },
-      400
-    );
-  }
-
-  const count = await redis.incrBy('count', -1);
-  return c.json<DecrementResponse>({
-    count,
-    postId,
-    type: 'decrement',
-  });
-});
+api.all('*', (c) => apiError(c, 404, 'not_found', 'Not found'));
