@@ -1,11 +1,19 @@
 import { Hono } from 'hono';
 import type { UiResponse } from '@devvit/web/shared';
+import { isModerator } from '../core/moderator';
 import { createPost } from '../core/post';
 
 export const menu = new Hono();
 
 menu.post('/post-create', async (c) => {
   try {
+    if (!(await isModerator())) {
+      return c.json<UiResponse>(
+        { showToast: 'Only moderators can create posts' },
+        403
+      );
+    }
+
     const post = await createPost();
 
     return c.json<UiResponse>(

@@ -8,6 +8,12 @@ vi.mock('@devvit/web/server', () => ({
   redis: {},
 }));
 
+// Amended with owner approval: the install trigger now posts only once.
+vi.mock('../core/installPost', () => ({
+  claimInstallPost: vi.fn(async () => true),
+  releaseInstallPost: vi.fn(async () => {}),
+}));
+
 vi.mock('../core/post', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../core/post')>()),
   createPost: vi.fn(),
