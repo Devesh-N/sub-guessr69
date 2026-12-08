@@ -1,4 +1,5 @@
 import type { GuessResult, QuestionView } from '../../shared/api';
+import { nameFontSize } from '../fitName';
 import { formatMembers } from '../format';
 
 type Props = {
@@ -24,7 +25,12 @@ const Truth = ({ question, result }: Pick<Props, 'question' | 'result'>) => {
   }
   return (
     <div className="flex flex-col gap-1">
-      <p className="text-xl font-black break-words">r/{reveal.name}</p>
+      <p
+        className="whitespace-nowrap font-black leading-tight"
+        style={{ fontSize: nameFontSize(reveal.name, 1.25) }}
+      >
+        r/{reveal.name}
+      </p>
       <p className="text-sm font-bold text-gray-600">
         {formatMembers(reveal.subscribers)}
       </p>
@@ -36,7 +42,7 @@ const Truth = ({ question, result }: Pick<Props, 'question' | 'result'>) => {
 };
 
 export const RevealPanel = ({ question, result, onNext }: Props) => (
-  <section className="flex flex-col gap-4 rounded-3xl bg-white p-6 shadow-sm">
+  <section className="@container flex flex-col gap-4 rounded-3xl bg-white p-6 shadow-sm">
     <p role="status" className="text-2xl font-black">
       <span aria-hidden="true">{result.correct ? '✅ ' : '❌ '}</span>
       {result.correct ? 'Correct!' : 'Nope!'}
